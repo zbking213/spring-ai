@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spring AI 生态实验台</title>
+  <style>
+    :root {
+      --ink:#15201b;
+      --muted:#60706a;
+      --line:#d7dfdb;
+      --paper:#ffffff;
+      --soft:#f4f7f5;
+      --green:#1d6b4b;
+      --blue:#245f99;
+      --amber:#a66c13;
+      --red:#a44234;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      background:#eef2ef;
+      font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;
+    }
+    button, textarea, input { font:inherit; }
+    .layout { min-height:100vh; display:grid; grid-template-columns:320px 1fr; }
+    aside { padding:28px 22px; border-right:1px solid var(--line); background:#fbfcfb; }
+    main { padding:28px; }
+    h1, h2, h3, p { margin-top:0; }
+    h1 { margin-bottom:6px; font-size:25px; letter-spacing:0; }
+    h2 { margin-bottom:10px; font-size:18px; }
+    h3 { margin-bottom:6px; font-size:15px; }
+    .muted { color:var(--muted); font-size:13px; line-height:1.7; }
+    .brand { margin-bottom:24px; display:flex; align-items:center; gap:12px; }
+    .mark { width:44px; height:44px; display:grid; place-items:center; border-radius:8px; background:var(--green); color:#fff; font-weight:800; }
+    .layer-nav { display:grid; gap:8px; }
+    .layer-nav button {
+      width:100%;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:8px;
+      color:var(--ink);
+      background:#fff;
+      cursor:pointer;
+      text-align:left;
+    }
+    .layer-nav button.active { border-color:var(--green); box-shadow:inset 3px 0 0 var(--green); }
+    .layer-nav small { display:block; margin-top:4px; color:var(--muted); }
+    .workspace { max-width:1080px; margin:0 auto; display:grid; gap:16px; }
+    .topbar {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+      padding:22px;
+      border:1px solid var(--line);
+      border-radius:8px;
+      background:var(--paper);
+    }
+    .badge { padding:6px 10px; border-radius:999px; color:var(--green); background:#e7f3ed; font-size:12px; font-weight:700; white-space:nowrap; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .panel {
+      padding:18px;
+      border:1px solid var(--line);
+      border-radius:8px;
+      background:var(--paper);
+    }
+    textarea {
+      width:100%;
+      min-height:132px;
+      padding:12px;
+      border:1px solid #cbd5d0;
+      border-radius:8px;
+      resize:vertical;
+      outline:none;
+      line-height:1.6;
+    }
+    .actions { margin-top:12px; display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+    .examples { display:flex; gap:8px; flex-wrap:wrap; }
+    .examples button {
+      padding:7px 10px;
+      border:1px solid #cbd5d0;
+      border-radius:6px;
+      color:var(--blue);
+      background:#fff;
+      cursor:pointer;
+    }
+    .run {
+      min-height:40px;
+      padding:0 16px;
+      border:0;
+      border-radius:7px;
+      color:#fff;
+      background:var(--green);
+      font-weight:700;
+      cursor:pointer;
+    }
+    .run:disabled { opacity:.55; cursor:not-allowed; }
+    .answer { min-height:246px; line-height:1.75; white-space:pre-wrap; }
+    .steps { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+    .steps li { padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--soft); }
+    pre {
+      max-height:360px;
+      overflow:auto;
+      margin:0;
+      padding:12px;
+      border-radius:8px;
+      background:#17211c;
+      color:#e8f3ed;
+      font-size:12px;
+      line-height:1.6;
+      white-space:pre-wrap;
+    }
+    .error { color:var(--red); }
+    @media(max-width:900px) {
+      .layout { display:block; }
+      aside { border-right:0; border-bottom:1px solid var(--line); }
+      main { padding:14px; }
+      .grid { grid-template-columns:1fr; }
+      .topbar { display:block; }
+      .badge { display:inline-block; margin-top:10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <div class="mark">AI</div>
+        <div>
+          <h1>Spring AI 生态</h1>
+          <p class="muted">6 层从概念到接口落地</p>
+        </div>
+      </div>
+      <nav id="layerNav" class="layer-nav"></nav>
+    </aside>
+
+    <main>
+      <section class="workspace">
+        <div class="topbar">
+          <div>
+            <h1 id="title">模型接入层</h1>
+            <p id="description" class="muted">选择左侧层级，然后运行一次真实接口。</p>
+          </div>
+          <span id="mode" class="badge">等待运行</span>
+        </div>
+
+        <div class="grid">
+          <section class="panel">
+            <h2>输入</h2>
+            <textarea id="input"></textarea>
+            <div class="actions">
+              <div id="examples" class="examples"></div>
+              <button id="run" class="run" type="button">运行这一层</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>结果</h2>
+            <div id="answer" class="answer muted">运行后这里会显示回复。</div>
+          </section>
+        </div>
+
+        <div class="grid">
+          <section class="panel">
+            <h2>执行步骤</h2>
+            <ul id="steps" class="steps"></ul>
+          </section>
+          <section class="panel">
+            <h2>返回数据</h2>
+            <pre id="details">{}</pre>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const layers = [
+      {
+        id: '01',
+        name: '模型接入层',
+        endpoint: '/api/spring-ai/ecosystem/model-access',
+        description: '看 Spring Boot 如何通过配置接入 DeepSeek / OpenAI-compatible 模型。',
+        placeholder: '用一句话解释 Spring AI 的模型接入层。',
+        examples: ['当前项目怎么接入 DeepSeek？', '模型接入层解决什么问题？']
+      },
+      {
+        id: '02',
+        name: 'ChatClient 应用层',
+        endpoint: '/api/spring-ai/ecosystem/chat-client',
+        description: '用 ChatClient 把 system prompt、user prompt 和模型调用串起来。',
+        placeholder: 'Java 后端怎么开始 Spring AI？',
+        examples: ['Java 后端怎么开始 Spring AI？', 'ChatClient 和直接 HTTP 调模型有什么区别？']
+      },
+      {
+        id: '03',
+        name: 'Prompt 与结构化输出',
+        endpoint: '/api/spring-ai/ecosystem/structured-output',
+        description: '把自然语言输入落成 Java DTO，适合简历分析、表单抽取、风控标签。',
+        placeholder: 'Java 后端，3 年经验，熟悉 Spring Boot、MySQL、Redis，正在学习 Spring AI 和 RAG。',
+        examples: ['Java 后端，3 年经验，熟悉 Spring Boot、MySQL、Redis，正在学习 Spring AI 和 RAG。']
+      },
+      {
+        id: '04',
+        name: 'RAG 知识库层',
+        endpoint: '/api/spring-ai/ecosystem/rag',
+        description: '先检索知识片段，再基于上下文回答，演示知识库问答基本链路。',
+        placeholder: 'Spring AI 的 RAG 怎么落地？',
+        examples: ['Spring AI 的 RAG 怎么落地？', '向量库在 RAG 里负责什么？']
+      },
+      {
+        id: '05',
+        name: 'Tool Calling',
+        endpoint: '/api/spring-ai/ecosystem/tool-calling',
+        description: '让模型或本地编排调用 Java 方法，获取可信业务数据。',
+        placeholder: '帮我看看心理测评有多少题，并说明 Java 后端怎么学 RAG。',
+        examples: ['帮我看看心理测评有多少题，并说明 Java 后端怎么学 RAG。', '报告打不开，帮我建一个工单。']
+      },
+      {
+        id: '06',
+        name: 'MCP、Agent 与可观测性',
+        endpoint: '/api/spring-ai/ecosystem/mcp-agent-observability',
+        description: '演示 Agent 编排、MCP 工具注册思路，以及 traceId/耗时等观测字段。',
+        placeholder: '设计一个企业知识库问答 Agent。',
+        examples: ['设计一个企业知识库问答 Agent。', 'Agent 上生产要观测哪些字段？']
+      }
+    ];
+
+    const nav = document.querySelector('#layerNav');
+    const title = document.querySelector('#title');
+    const description = document.querySelector('#description');
+    const input = document.querySelector('#input');
+    const examples = document.querySelector('#examples');
+    const runButton = document.querySelector('#run');
+    const answer = document.querySelector('#answer');
+    const steps = document.querySelector('#steps');
+    const details = document.querySelector('#details');
+    const mode = document.querySelector('#mode');
+    let current = layers[0];
+
+    function renderNav() {
+      nav.innerHTML = layers.map(layer => `
+        <button type="button" data-layer="${layer.id}" class="${layer.id === current.id ? 'active' : ''}">
+          <strong>${layer.id} ${layer.name}</strong>
+          <small>${layer.description}</small>
+        </button>
+      `).join('');
+    }
+
+    function selectLayer(id) {
+      current = layers.find(layer => layer.id === id) || layers[0];
+      title.textContent = current.name;
+      description.textContent = current.description;
+      input.value = current.placeholder;
+      examples.innerHTML = current.examples.map(text => `<button type="button" data-example="${escapeHtml(text)}">${escapeHtml(text)}</button>`).join('');
+      answer.className = 'answer muted';
+      answer.textContent = '运行后这里会显示回复。';
+      steps.innerHTML = '';
+      details.textContent = '{}';
+      mode.textContent = '等待运行';
+      renderNav();
+    }
+
+    async function runLayer() {
+      runButton.disabled = true;
+      mode.textContent = '运行中';
+      answer.className = 'answer muted';
+      answer.textContent = '正在调用后端接口...';
+
+      try {
+        const payload = current.id === '03'
+          ? { text: input.value }
+          : { message: input.value, scene: 'Spring AI 生态实验台' };
+        const response = await fetch(current.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || '接口请求失败');
+        mode.textContent = `${data.mode} · ${data.aiGenerated ? '模型生成' : '本地演示'}`;
+        answer.className = 'answer';
+        answer.textContent = data.reply || '';
+        steps.innerHTML = (data.steps || []).map(step => `<li>${escapeHtml(step)}</li>`).join('');
+        details.textContent = JSON.stringify(data.details || {}, null, 2);
+      } catch (error) {
+        mode.textContent = '运行失败';
+        answer.className = 'answer error';
+        answer.textContent = error.message || '运行失败，请稍后重试。';
+      } finally {
+        runButton.disabled = false;
+      }
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement('div');
+      div.textContent = value || '';
+      return div.innerHTML;
+    }
+
+    nav.addEventListener('click', event => {
+      const button = event.target.closest('[data-layer]');
+      if (button) selectLayer(button.dataset.layer);
+    });
+    examples.addEventListener('click', event => {
+      const button = event.target.closest('[data-example]');
+      if (button) input.value = button.dataset.example;
+    });
+    runButton.addEventListener('click', runLayer);
+
+    selectLayer('01');
+  </script>
+</body>
+</html>

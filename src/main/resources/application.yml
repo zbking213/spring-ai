@@ -1,0 +1,18 @@
+server:
+  port: 8080
+
+spring:
+  ai:
+    openai:
+      api-key: ${DEEPSEEK_API_KEY:${AI_API_KEY:demo-key-placeholder}}
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: ${DEEPSEEK_MODEL:deepseek-chat}
+          temperature: ${DEEPSEEK_TEMPERATURE:0.7}
+
+app:
+  ai:
+    api-key: ${DEEPSEEK_API_KEY:${AI_API_KEY:}}
+    base-url: ${AI_BASE_URL:https://api.deepseek.com/chat/completions}
+    model: ${DEEPSEEK_MODEL:deepseek-chat}

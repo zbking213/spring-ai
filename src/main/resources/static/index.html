@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>心语服务台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="心语服务台">
+        <span class="brand-mark">心</span>
+        <span><strong>心语</strong><small>服务台</small></span>
+      </a>
+      <nav aria-label="主导航">
+        <button class="nav-item active" data-view="support"><span>✦</span> 智能客服</button>
+        <button class="nav-item" data-view="test"><span>✓</span> 心理测评</button>
+      </nav>
+      <div class="service-status">
+        <span class="status-dot"></span>
+        <div><strong>服务在线</strong><small>通常立即回复</small></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section id="supportView" class="view support-view">
+        <header class="workspace-header">
+          <div><p>客户支持</p><h1>今天需要什么帮助？</h1></div>
+          <button id="clearChat" class="icon-button" title="清空对话" aria-label="清空对话">↻</button>
+        </header>
+
+        <div class="support-layout">
+          <section class="chat-panel" aria-label="客服对话">
+            <div id="messages" class="messages" aria-live="polite"></div>
+            <div id="quickReplies" class="quick-replies"></div>
+            <form id="chatForm" class="composer">
+              <textarea id="chatInput" rows="1" maxlength="1000" placeholder="描述你的问题…" aria-label="输入问题"></textarea>
+              <button id="sendButton" type="submit" class="send-button" title="发送" aria-label="发送">↑</button>
+            </form>
+            <p class="composer-note">AI 回复仅作产品使用参考，紧急情况请联系当地专业机构</p>
+          </section>
+
+          <aside class="context-panel">
+            <section>
+              <h2>常见问题</h2>
+              <button class="faq" data-question="怎么开始测试？"><span>01</span><div><strong>开始心理测评</strong><small>题目、时长与操作流程</small></div></button>
+              <button class="faq" data-question="报告准确吗？应该怎么看？"><span>02</span><div><strong>理解测评报告</strong><small>结果含义与使用边界</small></div></button>
+              <button class="faq" data-question="我的测评数据会被保存吗？"><span>03</span><div><strong>隐私与数据</strong><small>记录、模型与安全说明</small></div></button>
+              <button class="faq" data-question="提交失败了怎么办？"><span>04</span><div><strong>排查页面故障</strong><small>加载失败与提交问题</small></div></button>
+            </section>
+            <section class="human-box">
+              <p>问题没有解决？</p>
+              <h2>交给人工客服</h2>
+              <button id="humanButton" class="secondary-button">申请人工处理</button>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="testView" class="view test-view hidden">
+        <header class="workspace-header">
+          <div><p>10 题心理测评</p><h1>看看你最近更像哪种状态</h1></div>
+          <div id="progressText" class="progress-text">0 / 10</div>
+        </header>
+        <div id="testContent" class="test-content">
+          <div class="test-intro"><label for="nickname">昵称（选填）</label><input id="nickname" maxlength="16" placeholder="怎么称呼你"></div>
+          <form id="testForm" class="question-list"></form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
